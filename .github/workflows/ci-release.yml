@@ -26,7 +26,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run unit & integration tests
-        run: pytest -v
+        run: python -m pytest -v
 
   release:
     name: Build & Publish Linux x86_64 AppImage
@@ -46,7 +46,7 @@ jobs:
       - name: Install system packaging tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends desktop-file-utils file libfuse2 libgl1 libglib2.0-0
+          sudo apt-get install -y --no-install-recommends desktop-file-utils file libgl1 libglib2.0-0
 
       - name: Create venv & install build dependencies
         run: |
@@ -78,6 +78,23 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: "Text UGC Studio ${{ github.ref_name }}"
+          body: |
+            Standalone Linux x86_64 AppImage release (includes the FP16 `briaai/RMBG-1.4` model weights for offline background removal). No Blender install is required.
+
+            ### Assets
+            - `Roblox-UGC-Studio-x86_64.AppImage` — standalone app bundle
+            - `Roblox-UGC-Studio-x86_64.AppImage.sha256` — SHA-256 checksum
+
+            ### Quick install (Linux / CachyOS / Arch)
+            ```bash
+            chmod +x Roblox-UGC-Studio-x86_64.AppImage
+            ./packaging/install_linux.sh ./Roblox-UGC-Studio-x86_64.AppImage
+            ```
+            Install `fuse3` for native AppImage mounting, or launch with `APPIMAGE_EXTRACT_AND_RUN=1 ./Roblox-UGC-Studio-x86_64.AppImage`.
+
+            ### Fonts
+            Proprietary `Impact.ttf` is not distributed in this repository or CI build. Place `Impact.ttf` (or any `.ttf`/`.otf`) in `~/.local/share/roblox-ugc-studio/fonts/` or upload it from the Design tab.
           files: |
             dist/Roblox-UGC-Studio-x86_64.AppImage
             dist/Roblox-UGC-Studio-x86_64.AppImage.sha256

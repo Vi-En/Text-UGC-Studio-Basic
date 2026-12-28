@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from shapely.geometry import MultiPolygon, Point
 
-from backend.config import discover_fonts, resolve_font_path
+from backend.config import BUNDLED_FONTS_DIR, FONTS_DIR, discover_fonts, resolve_font_path
 from backend.geometry.bubble import build_bubbles, build_procedural_bubble, inspect_obj_template
 from backend.geometry.models import BubbleItemConfig
 from backend.geometry.text3d import build_text_layout
@@ -37,9 +37,16 @@ def _write_sample_obj(path: Path) -> None:
 def test_impact_is_default_font():
     fonts = discover_fonts()
     assert len(fonts) >= 1
-    assert fonts[0]["id"].lower() == "impact"
-    assert "impact" in fonts[0]["name"].lower()
-    assert resolve_font_path(None).name.lower() == "impact.ttf"
+    assert resolve_font_path(None).exists()
+    has_impact = any(
+        (d / name).exists()
+        for d in (FONTS_DIR, BUNDLED_FONTS_DIR)
+        for name in ("Impact.ttf", "impact.ttf")
+    )
+    if has_impact:
+        assert fonts[0]["id"].lower() == "impact"
+        assert "impact" in fonts[0]["name"].lower()
+        assert resolve_font_path(None).name.lower() == "impact.ttf"
 
 
 def test_imessage_bubble_watertight_borderless_and_custom_thickness():
