@@ -201,30 +201,46 @@ def discover_fonts() -> List[Dict[str, str]]:
     results: List[Dict[str, str]] = []
     seen_ids = set()
 
-    # 1. Bundled Impact & user-uploaded fonts first (Impact always index 0)
-    font_dirs: List[Tuple[Path, str]] = []
-    if BUNDLED_FONTS_DIR.exists():
-        font_dirs.append((BUNDLED_FONTS_DIR, "bundled"))
-    if FONTS_DIR.exists():
-        font_dirs.append((FONTS_DIR, "uploaded"))
-
-    for fdir, default_src in font_dirs:
-        uploaded = [p for p in fdir.iterdir() if p.is_file() and p.suffix.lower() in {".ttf", ".otf"}]
-        uploaded.sort(key=lambda p: (0 if p.stem.lower() == "impact" else 1, p.stem.lower()))
-        for p in uploaded:
-            fid = p.stem
-            if fid in seen_ids:
+    # 1. Gather bundled & user-uploaded fonts together so Impact is always #0, Anton #1
+    candidates_custom: List[Tuple[int, str, Path, str]] = []
+    for fdir, default_src in ((BUNDLED_FONTS_DIR, "bundled"), (FONTS_DIR, "uploaded")):
+        if not fdir.exists():
+            continue
+        for p in fdir.iterdir():
+            if not p.is_file() or p.suffix.lower() not in {".ttf", ".otf"}:
                 continue
-            seen_ids.add(fid)
-            is_default_impact = p.stem.lower() == "impact"
-            results.append(
-                {
-                    "id": fid,
-                    "name": "Impact (Default)" if is_default_impact else f"{p.stem} (Uploaded)",
-                    "path": str(p),
-                    "source": "bundled" if is_default_impact else default_src,
-                }
-            )
+            stem_low = p.stem.lower()
+            if stem_low == "impact":
+                rank = 0
+            elif "anton" in stem_low:
+                rank = 1
+            else:
+                rank = 2
+            candidates_custom.append((rank, stem_low, p, default_src))
+
+    candidates_custom.sort(key=lambda item: (item[0], item[1]))
+    for rank, stem_low, p, default_src in candidates_custom:
+        fid = p.stem
+        if fid in seen_ids:
+            continue
+        seen_ids.add(fid)
+        if stem_low == "impact":
+            label = "Impact (Default)"
+            src = "bundled"
+        elif "anton" in stem_low and default_src == "bundled":
+            label = "Anton (Bundled)"
+            src = "bundled"
+        else:
+            label = f"{p.stem} (Uploaded)"
+            src = default_src
+        results.append(
+            {
+                "id": fid,
+                "name": label,
+                "path": str(p),
+                "source": src,
+            }
+        )
 
     # 2. System fonts
     candidates: List[Tuple[int, str, Path]] = []

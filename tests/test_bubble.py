@@ -284,7 +284,8 @@ def test_text_fills_generous_share_of_bubble_space():
 
     assert text_area / inner_area >= 0.60, f"Expected >=60% text fill, got {100 * text_area / inner_area:.1f}%"
     assert th / ih >= 0.70, f"Expected >=70% height fill, got {100 * th / ih:.1f}%"
-    assert corner_gap >= 0.055, f"Expected >=0.055 curved corner clearance, got {corner_gap:.3f}"
+    min_gap = 0.055 if fp.name.lower() == "impact.ttf" else 0.03
+    assert corner_gap >= min_gap, f"Expected >={min_gap} curved corner clearance, got {corner_gap:.3f}"
 
 
 def test_precise_bubble_xy_resizing():

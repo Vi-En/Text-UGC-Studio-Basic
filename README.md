@@ -82,4 +82,5 @@ env ROBLOX_UGC_DATA_DIR=/tmp/ugc_test APPIMAGE_EXTRACT_AND_RUN=1 \
 
 - Application code: [MIT](LICENSE)
 - Vendored Three.js (`frontend/vendor/three/`): MIT
+- Bundled fallback font (`bundled_fonts/Anton-Regular.ttf`): [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/anton/OFL.txt)
 - `briaai/RMBG-1.4` ONNX model (fetched at build time, not checked into git): subject to BRIA AI's [RMBG-1.4 license](https://huggingface.co/briaai/RMBG-1.4)

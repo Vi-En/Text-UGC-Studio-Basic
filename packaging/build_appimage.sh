@@ -23,10 +23,13 @@ fi
 chmod +x "$APPIMAGETOOL"
 
 EXTRA_DATA_ARGS=()
+if [[ -d "$PROJECT_ROOT/bundled_fonts" ]]; then
+  EXTRA_DATA_ARGS+=(--add-data "$PROJECT_ROOT/bundled_fonts:bundled_fonts")
+fi
 if [[ -f "$PROJECT_ROOT/storage/fonts/Impact.ttf" ]]; then
   EXTRA_DATA_ARGS+=(--add-data "$PROJECT_ROOT/storage/fonts/Impact.ttf:bundled_fonts")
 else
-  echo "==> Note: storage/fonts/Impact.ttf not found; using system fonts fallback."
+  echo "==> Note: storage/fonts/Impact.ttf not found; using bundled Anton fallback font."
 fi
 
 echo "==> Cleaning previous build artifacts..."

@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from backend.app import app
-from backend.config import BASE_DIR
+from backend.config import BASE_DIR, RMBG_MODEL_PATH
 
 
 def _load_launcher_module():
@@ -85,7 +85,7 @@ def test_launcher_self_check_passes():
     summary = json.loads(res.stdout)
     assert summary["ok"] is True
     assert summary["engine"] == "standalone-headless-python"
-    assert summary["ai_matting_ready"] is True
+    assert summary["ai_matting_ready"] is RMBG_MODEL_PATH.exists()
 
 
 def test_github_and_cachyos_packaging_files_exist_and_parse():
