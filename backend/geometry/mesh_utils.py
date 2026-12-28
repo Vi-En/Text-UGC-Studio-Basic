@@ -404,6 +404,76 @@ def build_rings_with_evenodd_parity(rings: Sequence[np.ndarray]) -> List[Polygon
     return extract_polygons(merged)
 
 
+def build_glyph_polygons_nonzero(rings: Sequence[np.ndarray], is_ttf: bool = True) -> List[Polygon]:
+    """Convert 2D glyph contour rings using non-zero winding union/difference.
+
+    Properly merges overlapping same-direction contours (e.g. variable/instantiated Inter & Roboto
+    't'/'f' crossbars) instead of XOR-punching holes via even-odd parity, while preserving counter
+    holes (e.g. 'o', 'e', 'a') and nested islands (e.g. '®', '©').
+    """
+    items: List[Tuple[float, Polygon]] = []
+    for r in rings:
+        cr = clean_ring_coords(r)
+        if len(cr) < 3:
+            continue
+        sa = _signed_area_2d(cr)
+        if abs(sa) <= 1e-8:
+            continue
+        p = Polygon(cr)
+        if not p.is_valid:
+            p = p.buffer(0)
+        for sp in extract_polygons(p):
+            if sp.area > 1e-8:
+                items.append((sa, sp))
+
+    if not items:
+        return []
+
+    # Largest ring establishes authoritative outer winding sign (CW=-1 for TTF, CCW=+1 for CFF)
+    items.sort(key=lambda t: t[1].area, reverse=True)
+    largest_sign = 1.0 if items[0][0] >= 0.0 else -1.0
+    _ = is_ttf  # Largest ring handles both TTF/OTF and any inverted-winding imported fonts cleanly
+
+    outers = [p for sa, p in items if sa * largest_sign > 0.0]
+    holes = [p for sa, p in items if sa * largest_sign < 0.0]
+
+    if not outers:
+        return extract_polygons(unary_union([p for _, p in items]))
+
+    # Separate nested islands (e.g., symbols inside counters) from top-level outers
+    top_outers: List[Polygon] = []
+    nested_outers: List[Polygon] = []
+    for op in outers:
+        rep = op.representative_point()
+        if any(h.area > op.area and (h.contains(rep) or h.buffer(1e-7).contains(rep)) for h in holes):
+            nested_outers.append(op)
+        else:
+            top_outers.append(op)
+
+    if not top_outers:
+        top_outers = outers
+        nested_outers = []
+
+    top_holes: List[Polygon] = []
+    nested_holes: List[Polygon] = []
+    for hp in holes:
+        rep = hp.representative_point()
+        if any(no.area > hp.area and (no.contains(rep) or no.buffer(1e-7).contains(rep)) for no in nested_outers):
+            nested_holes.append(hp)
+        else:
+            top_holes.append(hp)
+
+    geom = unary_union(top_outers)
+    if top_holes:
+        geom = geom.difference(unary_union(top_holes))
+    if nested_outers:
+        nested_geom = unary_union(nested_outers)
+        if nested_holes:
+            nested_geom = nested_geom.difference(unary_union(nested_holes))
+        geom = geom.union(nested_geom)
+    return extract_polygons(geom)
+
+
 def compute_auto_smooth_corner_normals(
     mesh: trimesh.Trimesh,
     crease_angle_deg: float = 42.0,

@@ -282,10 +282,11 @@ def test_text_fills_generous_share_of_bubble_space():
     dx_semi = ir - math.sqrt(max(0.0, ir * ir - (th * 0.5) ** 2))
     corner_gap = cfg.padding_x - dx_semi
 
-    assert text_area / inner_area >= 0.60, f"Expected >=60% text fill, got {100 * text_area / inner_area:.1f}%"
-    assert th / ih >= 0.70, f"Expected >=70% height fill, got {100 * th / ih:.1f}%"
-    min_gap = 0.055 if fp.name.lower() == "impact.ttf" else 0.03
-    assert corner_gap >= min_gap, f"Expected >={min_gap} curved corner clearance, got {corner_gap:.3f}"
+    assert 0.45 <= th / ih <= 0.68, f"Expected iMessage height ratio 45-68%, got {100 * th / ih:.1f}%"
+    assert 1.45 <= cfg.padding_x / cfg.padding_y <= 2.10, (
+        f"Expected iMessage X/Y pad ratio 1.45-2.10, got {cfg.padding_x / cfg.padding_y:.2f}"
+    )
+    assert corner_gap >= 0.10, f"Expected >=0.10 curved corner clearance, got {corner_gap:.3f}"
 
 
 def test_precise_bubble_xy_resizing():
@@ -450,3 +451,14 @@ def test_font_upload_validation_and_delete():
     assert r_del.json()["deleted"] == fid
     cfg_after = client.get("/api/config").json()["fonts"]
     assert not any(f["id"] == fid for f in cfg_after)
+
+
+def test_overlapping_glyph_contours_merge_cleanly():
+    for fid in ("Inter-Bold", "Roboto-Bold"):
+        fp = resolve_font_path(fid)
+        lay_tf = build_text_layout("tf", fp, font_size=0.38)
+        assert len(lay_tf.polygons) == 2, f"{fid} 'tf' should merge overlapping crossbars into 2 polys, got {len(lay_tf.polygons)}"
+        assert all(len(p.interiors) == 0 for p in lay_tf.polygons), f"{fid} 'tf' punched unexpected holes"
+
+        lay_o = build_text_layout("o", fp, font_size=0.38)
+        assert len(lay_o.polygons) == 1 and len(lay_o.polygons[0].interiors) == 1, f"{fid} 'o' lost counter hole"

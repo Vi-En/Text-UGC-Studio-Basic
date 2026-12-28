@@ -50,7 +50,7 @@ from backend.geometry.models import (
 from backend.geometry.pipeline import build_accessory, resolve_effective_config
 from backend.geometry.thumbnail import compute_thumbnail_framing, generate_studio_thumbnail_luau
 
-app = FastAPI(title="Text UGC Studio", version="1.0.1")
+app = FastAPI(title="Text UGC Studio", version="1.0.2")
 
 _CSP_HEADER = (
     "default-src 'self'; "
@@ -110,7 +110,7 @@ async def index():
 async def health():
     return {
         "status": "ok",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "frozen": IS_FROZEN,
         "engine": "standalone-headless-python",
         "ai_matting": HAS_AI_MATTING,

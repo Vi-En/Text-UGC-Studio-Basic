@@ -88,7 +88,7 @@ def test_pipeline_respects_official_roblox_bounds(slot: str, body_scale: str):
     assert cfg.bubble_1.text_depth == 0.005
     assert cfg.hat_clearance_y == 0.40
     assert cfg.shoulder_gap_x == 0.94
-    assert cfg.double_gap_y == 0.030
+    assert cfg.double_gap_y == 0.040
     assert res.stats.depth <= 0.072
     assert res.stats.triangles <= 3000  # Keeps >= 1,000 tris headroom for image cutouts!
 
@@ -180,7 +180,7 @@ def test_hat_uses_own_wide_box_independently_of_shoulders():
 
     # Hat uses its own wide 3.00 box independently of shoulders
     assert hat_st["width"] > 2.4
-    assert hat_st["height"] < 0.72
+    assert hat_st["height"] < 0.90
     assert hat_st["scale_applied"] >= 0.80
 
     # Shoulders ALSO stay sleek single-line horizontal pills using the full 2.06 Classic R6 box!
@@ -1151,13 +1151,13 @@ def test_default_layout_never_inflates_bubbles():
     slots = r.json()["slots"]
 
     hat = slots["hat"]["stats"]
-    assert hat["height"] < 0.72, f"Hat inflated unexpectedly (H={hat['height']:.3f})"
-    assert hat["width"] / max(hat["height"], 1e-4) > 3.5, f"Hat not sleek 1-line (W/H={hat['width']/hat['height']:.2f})"
+    assert hat["height"] < 0.92, f"Hat inflated unexpectedly (H={hat['height']:.3f})"
+    assert hat["width"] / max(hat["height"], 1e-4) > 3.0, f"Hat not sleek 1-line (W/H={hat['width']/hat['height']:.2f})"
     assert hat["is_upload_ready"] is True
 
     for sh in ("left_shoulder", "right_shoulder"):
         st = slots[sh]["stats"]
-        assert st["height"] < 0.45, f"{sh} inflated unexpectedly (H={st['height']:.3f})"
+        assert st["height"] < 0.52, f"{sh} inflated unexpectedly (H={st['height']:.3f})"
         assert st["width"] / max(st["height"], 1e-4) > 4.0, f"{sh} not sleek 1-line (W/H={st['width']/st['height']:.2f})"
         assert st["effective_text_height"] >= 0.20, f"{sh} text too small ({st['effective_text_height']:.3f})"
         assert st["is_upload_ready"] is True

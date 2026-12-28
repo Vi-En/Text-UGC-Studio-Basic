@@ -13,6 +13,7 @@ from shapely.ops import unary_union
 
 from backend.geometry.mesh_utils import (
     TaggedPart,
+    build_glyph_polygons_nonzero,
     build_rings_with_evenodd_parity,
     concatenate_parts,
     extrude_geometry_to_parts,
@@ -445,6 +446,7 @@ def build_text_layout(
     all_line_polys: List[Tuple[List[Polygon], float]] = []
     fallback_glyph_name = ".notdef" if ".notdef" in glyph_set else None
     space_advance = units_per_em * 0.30
+    is_ttf = "glyf" in font
 
     for line in lines:
         cursor_x = 0.0
@@ -472,7 +474,7 @@ def build_text_layout(
 
             rings = [np.asarray(c, dtype=np.float64) for c in pen.contours if len(c) >= 3]
             if rings:
-                glyph_polys = build_rings_with_evenodd_parity(rings)
+                glyph_polys = build_glyph_polygons_nonzero(rings, is_ttf=is_ttf)
                 for gp in glyph_polys:
                     line_polys.append(shp_translate(gp, xoff=cursor_x, yoff=0.0))
             cursor_x += adv

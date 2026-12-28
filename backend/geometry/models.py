@@ -21,9 +21,9 @@ ThumbnailGrade = Literal["great", "fair", "poor"]
 class BubbleItemConfig(BaseModel):
     text: str = "Hello!"
     font_id: Optional[str] = None
-    # Reference-calibrated readable UGC text & sleek flush iMessage bubble proportions
-    font_size: float = Field(default=0.44, ge=0.10, le=1.20)
-    letter_spacing: float = Field(default=0.020, ge=-0.05, le=0.25)
+    # iMessage-calibrated bubble-to-text proportions (17pt-in-36pt pill ratio)
+    font_size: float = Field(default=0.38, ge=0.10, le=1.20)
+    letter_spacing: float = Field(default=0.006, ge=-0.05, le=0.25)
     text_scale_x: float = Field(default=1.00, ge=0.40, le=2.50)
     text_scale_y: float = Field(default=1.00, ge=0.40, le=2.50)
     bubble_scale_x: float = Field(default=1.00, ge=0.50, le=2.00)
@@ -34,9 +34,9 @@ class BubbleItemConfig(BaseModel):
     border_color: str = "#111827"
     inner_color: str = "#ffffff"
     text_color: str = "#111827"
-    padding_x: float = Field(default=0.160, ge=0.03, le=1.00)
-    padding_y: float = Field(default=0.048, ge=0.02, le=0.80)
-    line_spacing: float = Field(default=1.12, ge=0.85, le=2.0)
+    padding_x: float = Field(default=0.215, ge=0.03, le=1.00)
+    padding_y: float = Field(default=0.115, ge=0.02, le=0.80)
+    line_spacing: float = Field(default=1.22, ge=0.85, le=2.0)
     bubble_depth: float = Field(default=0.048, ge=0.02, le=0.30)
     border_thickness: float = Field(default=0.03, ge=0.0, le=0.20)
     corner_roundness: float = Field(default=1.00, ge=0.15, le=1.00)
@@ -73,7 +73,7 @@ class AccessoryConfig(BaseModel):
     template_id: Optional[str] = None
     double_bubble: bool = False
     double_layout: BubbleLayout = "align_tail"
-    double_gap_y: float = Field(default=0.030, ge=-0.20, le=0.60)
+    double_gap_y: float = Field(default=0.040, ge=-0.20, le=0.60)
     double_offset_x: float = Field(default=0.0, ge=-1.20, le=1.20)
     tail_side: TailSide = "bottom"
     auto_mirror_shoulder_tail: bool = True
