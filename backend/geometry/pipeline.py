@@ -331,6 +331,11 @@ def _build_once(
         b1_max_text_w = max(0.45, (slot_avail_w / min_s1) - 2.0 * b1.padding_x - 2.0 * b1.border_thickness - tail_protrusion)
         b2_max_text_w = max(0.45, (slot_avail_w / min_s2) - 2.0 * b2.padding_x - 2.0 * b2.border_thickness - tail_protrusion)
 
+        def _explicit_lines(txt: str) -> List[str]:
+            raw = (txt or " ").replace("\r\n", "\n").replace("\r", "\n").split("\n")
+            lines = [p.strip() for p in raw if p.strip()]
+            return lines or [" "]
+
         font1_path = resolve_font_path(b1.font_id)
         forced_lines_1: Optional[List[str]] = None
         if config.layout_mode == "thumbnail":
@@ -353,6 +358,9 @@ def _build_once(
                 allow_drop_h=allow_drop_h,
                 auto_condense=config.auto_condense_text,
             )
+        else:
+            # Never auto-wrap in Sleek 1-Line ("wide") mode; only break on explicit Enter (\n).
+            forced_lines_1 = _explicit_lines(b1.text)
 
         if config.auto_condense_text:
             measure_str1 = "\n".join(forced_lines_1) if forced_lines_1 else (b1.text or " ")
@@ -398,6 +406,8 @@ def _build_once(
                     allow_drop_h=allow_drop_h,
                     auto_condense=config.auto_condense_text,
                 )
+            else:
+                forced_lines_2 = _explicit_lines(b2.text)
             if config.auto_condense_text:
                 measure_str2 = "\n".join(forced_lines_2) if forced_lines_2 else (b2.text or " ")
                 nat_w2 = measure_text_natural_width(

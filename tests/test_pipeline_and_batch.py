@@ -1161,3 +1161,47 @@ def test_default_layout_never_inflates_bubbles():
         assert st["width"] / max(st["height"], 1e-4) > 4.0, f"{sh} not sleek 1-line (W/H={st['width']/st['height']:.2f})"
         assert st["effective_text_height"] >= 0.20, f"{sh} text too small ({st['effective_text_height']:.3f})"
         assert st["is_upload_ready"] is True
+
+
+def test_wide_mode_never_auto_wraps_long_single_line_text():
+    client = TestClient(app)
+    r_one = client.post(
+        "/api/preview-all",
+        json={
+            "double_bubble": False,
+            "tail_side": "bottom",
+            "layout_mode": "wide",
+            "bubble_1": {"text": "I am the storm that is approaching"},
+        },
+    )
+    assert r_one.status_code == 200
+    one_slots = r_one.json()["slots"]
+
+    hat = one_slots["hat"]["stats"]
+    assert hat["within_bounds"] is True
+    assert hat["is_upload_ready"] is True
+    assert hat["triangles"] <= 3000
+    assert hat["width"] / max(hat["height"], 1e-4) > 3.2, f"Hat auto-wrapped unexpectedly: {hat}"
+
+    for sh in ("left_shoulder", "right_shoulder"):
+        st = one_slots[sh]["stats"]
+        assert st["within_bounds"] is True
+        assert st["is_upload_ready"] is True
+        assert st["triangles"] <= 3000
+        assert st["width"] / max(st["height"], 1e-4) > 3.5, f"{sh} auto-wrapped unexpectedly: {st}"
+
+    # Explicit Enter (\n) still wraps onto 2 lines as requested
+    r_two = client.post(
+        "/api/preview-all",
+        json={
+            "double_bubble": False,
+            "tail_side": "bottom",
+            "layout_mode": "wide",
+            "bubble_1": {"text": "I am the storm\nthat is approaching"},
+        },
+    )
+    assert r_two.status_code == 200
+    two_ls = r_two.json()["slots"]["left_shoulder"]["stats"]
+    one_ls = one_slots["left_shoulder"]["stats"]
+    assert two_ls["height"] > one_ls["height"] * 1.35
+    assert two_ls["width"] / max(two_ls["height"], 1e-4) < one_ls["width"] / max(one_ls["height"], 1e-4)

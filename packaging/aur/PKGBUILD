@@ -1,6 +1,6 @@
 # Maintainer: Vi-En <https://github.com/Vi-En/Text-UGC-Studio-Basic>
 pkgname=roblox-ugc-studio-appimage
-pkgver=1.0.2
+pkgver=1.0.3
 pkgrel=1
 pkgdesc="Standalone offline Roblox R6 UGC iMessage text bubble & AI cutout 3D studio (PWA AppImage)"
 arch=('x86_64')

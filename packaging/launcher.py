@@ -35,7 +35,7 @@ from backend.config import (  # noqa: E402
     resolve_font_path,
 )
 
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 DEFAULT_PORT = 18765
 BROWSER_CANDIDATES = (
     "brave",
