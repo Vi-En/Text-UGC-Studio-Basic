@@ -1,0 +1,49 @@
+# Maintainer: Vi-En <https://github.com/Vi-En/Text-UGC-Studio-Basic>
+pkgname=roblox-ugc-studio-appimage
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Standalone offline Roblox R6 UGC iMessage text bubble & AI cutout 3D studio (PWA AppImage)"
+arch=('x86_64')
+url="https://github.com/Vi-En/Text-UGC-Studio-Basic"
+license=('MIT' 'LicenseRef-BRIA-RMBG-1.4')
+depends=('fuse3' 'hicolor-icon-theme')
+optdepends=(
+  'brave-bin: recommended standalone PWA window host'
+  'chromium: standalone PWA window host'
+  'google-chrome: standalone PWA window host'
+  'vivaldi: standalone PWA window host'
+  'xdg-utils: fallback browser opener'
+)
+options=('!strip' '!debug')
+source=(
+  "Roblox-UGC-Studio-x86_64-${pkgver}.AppImage::https://github.com/Vi-En/Text-UGC-Studio-Basic/releases/download/v${pkgver}/Roblox-UGC-Studio-x86_64.AppImage"
+  "roblox-ugc-studio.png::https://raw.githubusercontent.com/Vi-En/Text-UGC-Studio-Basic/v${pkgver}/packaging/assets/roblox-ugc-studio.png"
+)
+noextract=("Roblox-UGC-Studio-x86_64-${pkgver}.AppImage")
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm755 "${srcdir}/Roblox-UGC-Studio-x86_64-${pkgver}.AppImage" \
+    "${pkgdir}/opt/${pkgname}/Roblox-UGC-Studio-x86_64.AppImage"
+
+  install -Dm755 /dev/stdin "${pkgdir}/usr/bin/roblox-ugc-studio" <<'EOF'
+#!/usr/bin/env bash
+exec /opt/roblox-ugc-studio-appimage/Roblox-UGC-Studio-x86_64.AppImage "$@"
+EOF
+
+  install -Dm644 "${srcdir}/roblox-ugc-studio.png" \
+    "${pkgdir}/usr/share/icons/hicolor/256x256/apps/roblox-ugc-studio.png"
+
+  install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/roblox-ugc-studio.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Roblox UGC Studio
+Comment=Offline Roblox R6 UGC iMessage Text Bubble & Cutout Studio
+Exec=/usr/bin/roblox-ugc-studio %U
+Icon=roblox-ugc-studio
+Terminal=false
+Categories=Graphics;3DGraphics;
+StartupWMClass=RobloxUGCStudio
+StartupNotify=true
+EOF
+}

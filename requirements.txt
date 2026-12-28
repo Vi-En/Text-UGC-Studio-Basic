@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+python-multipart
+trimesh
+shapely
+mapbox-earcut
+numpy
+Pillow
+opencv-python-headless
+fonttools
+pydantic
+onnxruntime
+pytest
+httpx

@@ -1,0 +1,37 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# Build & AppImage artifacts
+/dist/
+/build/
+packaging/build/
+packaging/tools/
+*.AppImage
+*.sha256
+
+# Large neural models (downloaded by packaging/fetch_build_deps.sh)
+bundled_models/*.onnx
+
+# Runtime user storage & copyrighted local fonts
+storage/cutouts/*
+storage/templates/*
+storage/fonts/*.ttf
+storage/fonts/*.otf
+!storage/cutouts/.gitkeep
+!storage/templates/.gitkeep
+!storage/fonts/.gitkeep
+!bundled_models/.gitkeep
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
