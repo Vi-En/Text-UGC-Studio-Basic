@@ -50,7 +50,28 @@ from backend.geometry.models import (
 from backend.geometry.pipeline import build_accessory, resolve_effective_config
 from backend.geometry.thumbnail import compute_thumbnail_framing, generate_studio_thumbnail_luau
 
-app = FastAPI(title="Roblox UGC Text & Cutout Studio", version="1.0.0")
+app = FastAPI(title="Text UGC Studio", version="1.0.1")
+
+_CSP_HEADER = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; "
+    "connect-src 'self' blob: data:; "
+    "font-src 'self' data:; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "frame-ancestors 'none'"
+)
+
+
+@app.middleware("http")
+async def add_privacy_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("Content-Security-Policy", _CSP_HEADER)
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
 
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
@@ -89,10 +110,12 @@ async def index():
 async def health():
     return {
         "status": "ok",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "frozen": IS_FROZEN,
         "engine": "standalone-headless-python",
         "ai_matting": HAS_AI_MATTING,
+        "telemetry": False,
+        "offline_only": True,
     }
 
 
@@ -202,12 +225,58 @@ async def upload_font(file: UploadFile = File(...)):
     data = await file.read()
     if not data:
         raise HTTPException(status_code=400, detail="Uploaded font file is empty.")
+    if len(data) > 25 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Font file exceeds 25 MB limit.")
+
+    from fontTools.ttLib import TTFont
+
+    try:
+        tt = TTFont(BytesIO(data))
+        cmap = tt.getBestCmap() or {}
+        has_outlines = any(tbl in tt for tbl in ("glyf", "CFF ", "CFF2"))
+        if not cmap or not has_outlines:
+            raise ValueError("Font is missing glyph outlines or character map.")
+        # Instantiate variable fonts to a clean static default weight so Pillow & outlines agree
+        if "fvar" in tt:
+            from fontTools.varLib import instancer
+
+            axes = {a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in tt["fvar"].axes}
+            chosen = {}
+            if "wght" in axes:
+                lo, _, hi = axes["wght"]
+                chosen["wght"] = max(lo, min(hi, 700 if hi >= 700 else axes["wght"][1]))
+            if "opsz" in axes:
+                lo, _, hi = axes["opsz"]
+                chosen["opsz"] = max(lo, min(hi, 20 if lo <= 20 <= hi else axes["opsz"][1]))
+            static_tt = instancer.instantiateVariableFont(tt, chosen, inplace=False)
+            out_buf = BytesIO()
+            static_tt.save(out_buf)
+            data = out_buf.getvalue()
+        tt.close()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid or corrupted font file: {exc}") from exc
+
     ext = Path(file.filename).suffix.lower()
-    safe_stem = _slugify(Path(file.filename).stem)
+    raw_stem = Path(file.filename).stem
+    safe_stem = _slugify(raw_stem)
     font_id = f"{safe_stem}_{uuid.uuid4().hex[:5]}"
     out_path = FONTS_DIR / f"{font_id}{ext}"
     out_path.write_bytes(data)
-    return {"font_id": font_id, "name": f"{Path(file.filename).stem} (Uploaded)"}
+    return {"font_id": font_id, "name": f"{raw_stem} (Imported)", "source": "uploaded"}
+
+
+@app.delete("/api/fonts/{font_id}")
+async def delete_font(font_id: str):
+    if not font_id or "/" in font_id or "\\" in font_id or ".." in font_id:
+        raise HTTPException(status_code=400, detail="Invalid font id.")
+    for ext in (".ttf", ".otf"):
+        target = (FONTS_DIR / f"{font_id}{ext}").resolve()
+        if target.parent != FONTS_DIR.resolve():
+            raise HTTPException(status_code=400, detail="Invalid font path.")
+        if target.exists() and target.is_file():
+            target.unlink()
+            return {"deleted": font_id}
+    raise HTTPException(status_code=404, detail="Imported font not found (only user-imported fonts can be removed).")
 
 
 def _find_original_cutout_path(cutout_id: str) -> Optional[Path]:

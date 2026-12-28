@@ -387,3 +387,66 @@ def test_bubble_back_faces_use_border_color_across_all_styles():
     assert {p.material_key for p in res_bl.parts} == {"b1_front_tex", "b1_inner"}
     inner_part = next(p for p in res_bl.parts if p.material_key == "b1_inner")
     assert int(np.sum(inner_part.mesh.face_normals[:, 2] < -0.7)) > 0
+
+
+def test_bundled_chat_fonts_discover_and_render():
+    fonts = discover_fonts()
+    ids = {f["id"] for f in fonts}
+    expected = {
+        "Anton-Regular",
+        "Inter-Bold",
+        "Inter-SemiBold",
+        "Roboto-Bold",
+        "Roboto-Medium",
+        "PlusJakartaSans-Bold",
+    }
+    missing = expected - ids
+    assert not missing, f"Missing bundled chat fonts: {missing}"
+    for fid in sorted(expected):
+        fp = resolve_font_path(fid)
+        lay = build_text_layout("Hello!", fp, font_size=0.44)
+        assert lay.polygons and len(lay.polygons) >= 4, f"{fid} rendered empty layout"
+        assert lay.width > 0.5 and lay.height > 0.1
+
+
+def test_font_upload_validation_and_delete():
+    from fastapi.testclient import TestClient
+    from backend.app import app
+
+    client = TestClient(app)
+
+    # Reject corrupted bytes
+    r_bad = client.post(
+        "/api/upload-font",
+        files={"file": ("broken.ttf", b"not a real font file", "font/ttf")},
+    )
+    assert r_bad.status_code == 400
+
+    # Accept valid TTF (copy of bundled Anton)
+    valid_ttf = (BUNDLED_FONTS_DIR / "Anton-Regular.ttf").read_bytes()
+    r_ok = client.post(
+        "/api/upload-font",
+        files={"file": ("MyTestFont.ttf", valid_ttf, "font/ttf")},
+    )
+    assert r_ok.status_code == 200
+    data = r_ok.json()
+    fid = data["font_id"]
+    assert data["source"] == "uploaded"
+    assert "(Imported)" in data["name"]
+
+    # Appears in /api/config
+    cfg_fonts = client.get("/api/config").json()["fonts"]
+    assert any(f["id"] == fid and f["source"] == "uploaded" for f in cfg_fonts)
+
+    # Bundled fonts cannot be deleted
+    assert client.delete("/api/fonts/Anton-Regular").status_code == 404
+
+    # Path traversal rejected (FastAPI may normalize .. or reject with 400/404)
+    assert client.delete("/api/fonts/..%2Fsecret").status_code in (400, 404)
+
+    # Imported font can be deleted cleanly
+    r_del = client.delete(f"/api/fonts/{fid}")
+    assert r_del.status_code == 200
+    assert r_del.json()["deleted"] == fid
+    cfg_after = client.get("/api/config").json()["fonts"]
+    assert not any(f["id"] == fid for f in cfg_after)

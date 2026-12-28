@@ -112,3 +112,45 @@ def test_github_and_cachyos_packaging_files_exist_and_parse():
     ):
         r = subprocess.run(["bash", "-n", str(sh)], capture_output=True, text=True)
         assert r.returncode == 0, f"bash -n failed for {sh}: {r.stderr}"
+
+
+def test_zero_telemetry_no_external_urls_and_csp_headers():
+    # 1. Scan non-vendor runtime source for outbound URLs
+    url_re = re.compile(r"https?://[^\s'\"<>)]+")
+    offenders = []
+    for root in (BASE_DIR / "backend", BASE_DIR / "frontend"):
+        for path in root.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in {".py", ".js", ".html", ".css"}:
+                continue
+            if "vendor" in path.parts or "__pycache__" in path.parts:
+                continue
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            for m in url_re.finditer(txt):
+                u = m.group(0)
+                if u.startswith("http://www.w3.org/") or u.startswith("http://127.0.0.1"):
+                    continue
+                offenders.append((str(path.relative_to(BASE_DIR)), u))
+    assert not offenders, f"Found unexpected external URLs in runtime code: {offenders}"
+
+    # 2. Verify CSP, Referrer-Policy, and /api/health telemetry flags
+    client = TestClient(app)
+    r_root = client.get("/")
+    assert r_root.status_code == 200
+    csp = r_root.headers.get("content-security-policy", "")
+    assert "connect-src 'self' blob: data:" in csp
+    assert r_root.headers.get("referrer-policy") == "no-referrer"
+
+    r_health = client.get("/api/health")
+    assert r_health.status_code == 200
+    h = r_health.json()
+    assert h["telemetry"] is False
+    assert h["offline_only"] is True
+
+    # 3. Verify launcher passes offline/no-telemetry browser flags
+    launcher = _load_launcher_module()
+    cmd = launcher._build_browser_cmd("brave", "http://127.0.0.1:18765", Path("/tmp/ugc-test"), env={})
+    for flag in ("--disable-background-networking", "--disable-sync", "--no-pings"):
+        assert flag in cmd, f"Missing privacy flag in browser launcher: {flag}"
+
+    # 4. Verify NOTICE legal file exists
+    assert (BASE_DIR / "NOTICE").exists()

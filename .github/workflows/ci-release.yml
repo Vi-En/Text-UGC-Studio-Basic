@@ -80,7 +80,7 @@ jobs:
         with:
           name: "Text UGC Studio ${{ github.ref_name }}"
           body: |
-            Standalone Linux x86_64 AppImage release (includes the FP16 `briaai/RMBG-1.4` model weights for offline background removal). No Blender install is required.
+            Standalone offline Linux x86_64 AppImage release (includes the FP16 `briaai/RMBG-1.4` model weights for offline background removal). No Blender install is required, and the app sends zero telemetry (`connect-src 'self'` CSP, `Referrer-Policy: no-referrer`, local `127.0.0.1` loopback only).
 
             ### Assets
             - `Roblox-UGC-Studio-x86_64.AppImage` — standalone app bundle
@@ -93,8 +93,10 @@ jobs:
             ```
             Install `fuse3` for native AppImage mounting, or launch with `APPIMAGE_EXTRACT_AND_RUN=1 ./Roblox-UGC-Studio-x86_64.AppImage`.
 
-            ### Fonts
-            Proprietary `Impact.ttf` is not distributed in this repository or CI build. Place `Impact.ttf` (or any `.ttf`/`.otf`) in `~/.local/share/roblox-ugc-studio/fonts/` or upload it from the Design tab.
+            ### Fonts & Legal Notes
+            - **Bundled open-source presets (SIL OFL 1.1):** Anton (UGC Bold), Inter Bold / SemiBold (iMessage style), Roboto Bold / Medium (Messenger style), and Plus Jakarta Sans (chat style).
+            - **Custom fonts:** Click **+ Import Font** in the Design tab (or drop `.ttf`/`.otf` files into `~/.local/share/roblox-ugc-studio/fonts/`). Proprietary `Impact.ttf` is not distributed, but is automatically selected as default if installed locally.
+            - **Licensing:** See `LICENSE`, `NOTICE`, and the in-app **Legal** dialog (including non-affiliation disclaimers and BRIA `RMBG-1.4` non-commercial terms).
           files: |
             dist/Roblox-UGC-Studio-x86_64.AppImage
             dist/Roblox-UGC-Studio-x86_64.AppImage.sha256

@@ -35,7 +35,7 @@ from backend.config import (  # noqa: E402
     resolve_font_path,
 )
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 DEFAULT_PORT = 18765
 BROWSER_CANDIDATES = (
     "brave",
@@ -141,6 +141,13 @@ def _build_browser_cmd(
         "--window-size=1440,900",
         "--no-first-run",
         "--no-default-browser-check",
+        "--disable-background-networking",
+        "--disable-sync",
+        "--disable-component-update",
+        "--disable-domain-reliability",
+        "--metrics-recording-only",
+        "--disable-breakpad",
+        "--no-pings",
     ]
     if _is_wayland_session(env):
         cmd.append("--ozone-platform-hint=auto")

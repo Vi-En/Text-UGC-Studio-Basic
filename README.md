@@ -54,7 +54,7 @@ Open `http://127.0.0.1:8000` (or launch a standalone app window with `.venv/bin/
 
 ### Custom fonts
 
-Drop any `.ttf` or `.otf` file into `storage/fonts/` or upload it from the Design tab. If `storage/fonts/Impact.ttf` exists at build time it is bundled into the AppImage; otherwise the app falls back to system fonts.
+Drop any `.ttf` or `.otf` file into `storage/fonts/` or click **+ Import Font** in the Design tab (multiple files supported; imported fonts can also be removed directly from the UI). Bundled open-source presets include **Anton** (UGC bold), **Inter Bold / SemiBold** (iMessage style), **Roboto Bold / Medium** (Messenger style), and **Plus Jakarta Sans** (modern chat style). If `storage/fonts/Impact.ttf` exists locally it is automatically selected as the default.
 
 ### Tests
 
@@ -78,9 +78,16 @@ env ROBLOX_UGC_DATA_DIR=/tmp/ugc_test APPIMAGE_EXTRACT_AND_RUN=1 \
   ./dist/Roblox-UGC-Studio-x86_64.AppImage --check-self
 ```
 
+## Privacy & Legal
+
+- **Offline only / zero telemetry:** Runs locally on `127.0.0.1` with no analytics, crash reporting, tracking, or outbound requests. Responses include a strict Content-Security-Policy (`connect-src 'self' blob: data:`) and `Referrer-Policy: no-referrer`.
+- **Non-affiliation:** Independent open-source tool; not affiliated with or endorsed by Roblox Corporation, Apple Inc., Meta Platforms, Inc., or BRIA AI.
+- **Commercial AI note:** The optional `briaai/RMBG-1.4` model restricts commercial use unless separately licensed from BRIA AI. For permissive commercial background removal, use `Flood-Fill (Lab)`, `GrabCut (Photo)`, or `Keep PNG Alpha`.
+- See [NOTICE](NOTICE) and the in-app **Legal** modal for full third-party font and component notices.
+
 ## License
 
 - Application code: [MIT](LICENSE)
 - Vendored Three.js (`frontend/vendor/three/`): MIT
-- Bundled fallback font (`bundled_fonts/Anton-Regular.ttf`): [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/anton/OFL.txt)
+- Bundled open-source fonts (`bundled_fonts/` — Anton, Inter, Roboto, Plus Jakarta Sans): SIL Open Font License 1.1
 - `briaai/RMBG-1.4` ONNX model (fetched at build time, not checked into git): subject to BRIA AI's [RMBG-1.4 license](https://huggingface.co/briaai/RMBG-1.4)

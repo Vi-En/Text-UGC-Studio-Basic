@@ -1426,10 +1426,12 @@ async function loadInitialConfig() {
     const opt = document.createElement('option');
     opt.value = f.id;
     opt.textContent = f.name;
+    opt.dataset.source = f.source || 'system';
     fontSel.appendChild(opt);
   }
   const impactOpt = Array.from(fontSel.options).find((o) => o.value.toLowerCase() === 'impact');
   if (impactOpt) fontSel.value = impactOpt.value;
+  syncDeleteFontButton();
 
   const tplSel = document.getElementById('template-select');
   for (const t of state.configMeta.templates) {
@@ -1972,25 +1974,64 @@ document.getElementById('template-upload').addEventListener('change', async (e) 
   }
 });
 
-document.getElementById('font-upload').addEventListener('change', async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const fd = new FormData();
-  fd.append('file', file);
+function syncDeleteFontButton() {
+  const fontSel = document.getElementById('font-select');
+  const delBtn = document.getElementById('btn-delete-font');
+  if (!fontSel || !delBtn) return;
+  const opt = fontSel.options[fontSel.selectedIndex];
+  const isUploaded = opt?.dataset?.source === 'uploaded';
+  delBtn.classList.toggle('hidden', !isUploaded);
+}
+
+document.getElementById('font-select').addEventListener('change', syncDeleteFontButton);
+
+document.getElementById('btn-delete-font').addEventListener('click', async () => {
+  const fontSel = document.getElementById('font-select');
+  const opt = fontSel.options[fontSel.selectedIndex];
+  if (!opt || opt.dataset.source !== 'uploaded') return;
+  const fontId = opt.value;
   try {
-    const res = await fetch('/api/upload-font', { method: 'POST', body: fd });
+    const res = await fetch(`/api/fonts/${encodeURIComponent(fontId)}`, { method: 'DELETE' });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Font upload failed');
-    const sel = document.getElementById('font-select');
-    const opt = document.createElement('option');
-    opt.value = data.font_id;
-    opt.textContent = data.name;
-    sel.prepend(opt);
-    sel.value = data.font_id;
+    if (!res.ok) throw new Error(data.detail || 'Could not remove font');
+    opt.remove();
+    if (fontSel.options.length > 0) fontSel.selectedIndex = 0;
+    syncDeleteFontButton();
     pushHistoryNow();
     schedulePreview(60);
   } catch (err) {
     alert(err.message);
+  }
+});
+
+document.getElementById('font-upload').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (!files.length) return;
+  const sel = document.getElementById('font-select');
+  let lastId = null;
+  for (const file of files) {
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await fetch('/api/upload-font', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(`${file.name}: ${data.detail || 'Font upload failed'}`);
+      const opt = document.createElement('option');
+      opt.value = data.font_id;
+      opt.textContent = data.name;
+      opt.dataset.source = data.source || 'uploaded';
+      sel.prepend(opt);
+      lastId = data.font_id;
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+  if (lastId) {
+    sel.value = lastId;
+    syncDeleteFontButton();
+    pushHistoryNow();
+    schedulePreview(60);
   }
 });
 
@@ -2521,6 +2562,26 @@ exportModal.addEventListener('keydown', (e) => {
     exportConfirmBtn.click();
   } else if (e.key === 'Escape') {
     closeExportModal();
+  }
+});
+
+// Legal, Privacy & Third-Party Notices Modal
+const legalModal = document.getElementById('legal-modal');
+function openLegalModal() {
+  legalModal?.classList.remove('hidden');
+}
+function closeLegalModal() {
+  legalModal?.classList.add('hidden');
+}
+document.getElementById('btn-open-legal')?.addEventListener('click', openLegalModal);
+document.getElementById('btn-legal-close')?.addEventListener('click', closeLegalModal);
+document.getElementById('btn-legal-ok')?.addEventListener('click', closeLegalModal);
+legalModal?.addEventListener('click', (e) => {
+  if (e.target === legalModal) closeLegalModal();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && legalModal && !legalModal.classList.contains('hidden')) {
+    closeLegalModal();
   }
 });
 

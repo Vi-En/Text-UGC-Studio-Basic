@@ -1,4 +1,4 @@
-const CACHE_NAME = 'text-ugc-studio-v1';
+const CACHE_NAME = 'text-ugc-studio-v1.0.1';
 
 const APP_SHELL = [
   '/',

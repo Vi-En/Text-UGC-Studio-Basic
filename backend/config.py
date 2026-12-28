@@ -201,8 +201,17 @@ def discover_fonts() -> List[Dict[str, str]]:
     results: List[Dict[str, str]] = []
     seen_ids = set()
 
-    # 1. Gather bundled & user-uploaded fonts together so Impact is always #0, Anton #1
-    candidates_custom: List[Tuple[int, str, Path, str]] = []
+    # 1. Gather bundled & user-uploaded fonts together with deterministic priority
+    bundled_priority = {
+        "impact": (0, "Impact (Default)"),
+        "anton-regular": (1, "Anton — UGC Bold (Bundled)"),
+        "inter-bold": (2, "Inter Bold — iMessage Style"),
+        "inter-semibold": (3, "Inter SemiBold — iMessage Style"),
+        "roboto-bold": (4, "Roboto Bold — Messenger Style"),
+        "roboto-medium": (5, "Roboto Medium — Messenger Style"),
+        "plusjakartasans-bold": (6, "Plus Jakarta Sans — Chat Style"),
+    }
+    candidates_custom: List[Tuple[int, str, Path, str, str]] = []
     for fdir, default_src in ((BUNDLED_FONTS_DIR, "bundled"), (FONTS_DIR, "uploaded")):
         if not fdir.exists():
             continue
@@ -210,29 +219,21 @@ def discover_fonts() -> List[Dict[str, str]]:
             if not p.is_file() or p.suffix.lower() not in {".ttf", ".otf"}:
                 continue
             stem_low = p.stem.lower()
-            if stem_low == "impact":
-                rank = 0
-            elif "anton" in stem_low:
-                rank = 1
+            if stem_low in bundled_priority and (stem_low == "impact" or default_src == "bundled"):
+                rank, label = bundled_priority[stem_low]
+                src = "bundled"
             else:
-                rank = 2
-            candidates_custom.append((rank, stem_low, p, default_src))
+                rank = 7
+                label = f"{p.stem} (Imported)"
+                src = default_src
+            candidates_custom.append((rank, stem_low, p, src, label))
 
     candidates_custom.sort(key=lambda item: (item[0], item[1]))
-    for rank, stem_low, p, default_src in candidates_custom:
+    for _rank, _stem_low, p, src, label in candidates_custom:
         fid = p.stem
         if fid in seen_ids:
             continue
         seen_ids.add(fid)
-        if stem_low == "impact":
-            label = "Impact (Default)"
-            src = "bundled"
-        elif "anton" in stem_low and default_src == "bundled":
-            label = "Anton (Bundled)"
-            src = "bundled"
-        else:
-            label = f"{p.stem} (Uploaded)"
-            src = default_src
         results.append(
             {
                 "id": fid,

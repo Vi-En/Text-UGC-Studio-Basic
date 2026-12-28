@@ -1460,3 +1460,68 @@ input[type="range"].wheel-armed::-moz-range-thumb {
   justify-content: center;
   margin-top: 1px;
 }
+
+/* Legal & Privacy Modal */
+.legal-modal-card {
+  width: min(560px, 94vw);
+}
+
+.legal-modal-body {
+  align-items: stretch;
+  gap: 12px;
+}
+
+.legal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.legal-section:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.legal-section h4 {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.legal-section p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.legal-list {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.legal-list strong {
+  color: var(--text);
+}
+
+.legal-warn-box {
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(229, 100, 36, 0.35);
+  border-radius: var(--radius-sm);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #f3d6c6;
+}

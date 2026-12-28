@@ -40,6 +40,7 @@
           <button id="btn-redo" class="btn btn-ghost btn-sm" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
         </div>
         <span id="status-pill" class="pill pill-idle">Ready</span>
+        <button id="btn-open-legal" class="btn btn-ghost btn-sm" title="About, Privacy &amp; Legal Notices">Legal</button>
         <button id="btn-install-pwa" class="btn btn-ghost btn-sm hidden" title="Install as desktop PWA">Install App</button>
         <button id="btn-export-single" class="btn btn-secondary btn-sm">Export Focused</button>
         <button id="btn-export-all-top" class="btn btn-primary btn-sm">Export All 3 (.zip)</button>
@@ -105,11 +106,13 @@
 
               <div class="inline-upload mt-6">
                 <select id="font-select"></select>
+                <button type="button" id="btn-delete-font" class="btn btn-ghost btn-sm hidden" title="Remove imported font">×</button>
                 <label class="btn btn-secondary btn-sm file-btn">
-                  + Font
-                  <input type="file" id="font-upload" accept=".ttf,.otf" hidden />
+                  + Import Font
+                  <input type="file" id="font-upload" accept=".ttf,.otf" multiple hidden />
                 </label>
               </div>
+              <div class="hint">Import any .ttf / .otf font (stored locally). Includes Impact, iMessage &amp; Messenger style presets.</div>
 
               <div class="slider-block mt-6">
                 <label class="field-label">Text Size <span class="val" id="b1-font-size-val">0.44</span></label>
@@ -430,7 +433,7 @@
                 <div>
                   <label class="field-label" for="r6-theme">Reference Model</label>
                   <select id="r6-theme">
-                    <option value="official_fbx" selected>Official Roblox (FBX)</option>
+                    <option value="official_fbx" selected>Blocky Reference Rig (FBX)</option>
                     <option value="hidden">Hide Character</option>
                   </select>
                 </div>
@@ -709,6 +712,51 @@
         <div class="modal-footer-right">
           <button type="button" id="btn-export-cancel" class="btn btn-ghost btn-sm">Cancel</button>
           <button type="button" id="btn-export-confirm" class="btn btn-accent btn-sm">Export ZIP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal, Privacy & Third-Party Notices Modal -->
+  <div id="legal-modal" class="modal-backdrop hidden">
+    <div class="modal-card legal-modal-card">
+      <div class="modal-header">
+        <h3>Legal, Privacy &amp; Third-Party Notices</h3>
+        <button type="button" id="btn-legal-close" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body legal-modal-body">
+        <div class="legal-section">
+          <h4>No Affiliation &amp; Trademarks</h4>
+          <p>Text UGC Studio is an independent, unofficial open-source tool. It is not affiliated with, endorsed by, sponsored by, or connected to Roblox Corporation, Apple Inc. (iMessage), Meta Platforms, Inc. (Messenger), or BRIA AI. All trademarks belong to their respective owners.</p>
+        </div>
+
+        <div class="legal-section">
+          <h4>Offline Only &amp; Zero Telemetry</h4>
+          <p>Everything runs locally on <code>127.0.0.1</code> with no analytics, crash reporting, tracking, ads, or remote calls. The local server enforces a strict Content-Security-Policy (<code>connect-src 'self'</code>) and <code>Referrer-Policy: no-referrer</code>.</p>
+        </div>
+
+        <div class="legal-section">
+          <h4>User Responsibility</h4>
+          <p>You are solely responsible for all text, fonts, images, and exported accessories you create or publish, including copyright/font licensing and compliance with Roblox Terms of Use and Marketplace rules.</p>
+        </div>
+
+        <div class="legal-section">
+          <h4>Third-Party Licenses &amp; AI Model Notice</h4>
+          <ul class="legal-list">
+            <li><strong>Application code:</strong> MIT License (provided "AS IS", without warranty).</li>
+            <li><strong>Three.js:</strong> MIT License (vendored offline).</li>
+            <li><strong>Bundled fonts:</strong> Anton, Inter, Roboto, and Plus Jakarta Sans under the SIL Open Font License 1.1. Proprietary fonts such as Microsoft <code>Impact.ttf</code> are not distributed.</li>
+            <li><strong>Optional <code>RMBG-1.4</code> model:</strong> Subject to BRIA AI's non-commercial license unless separately licensed.</li>
+          </ul>
+          <div class="legal-warn-box">
+            <strong>Commercial use note:</strong> Without a BRIA AI license, switch Cutout Mode to <code>Flood-Fill (Lab)</code>, <code>GrabCut (Photo)</code>, or <code>Keep PNG Alpha</code>.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="hint">See <code>LICENSE</code> and <code>NOTICE</code> in the repository for full terms.</span>
+        <div class="modal-footer-right">
+          <button type="button" id="btn-legal-ok" class="btn btn-primary btn-sm">Close</button>
         </div>
       </div>
     </div>

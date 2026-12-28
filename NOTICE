@@ -1,0 +1,60 @@
+Text UGC Studio — Legal, Privacy & Third-Party Notices
+======================================================
+
+1. No Affiliation & Trademarks
+------------------------------
+Text UGC Studio is an independent, unofficial open-source tool. It is NOT
+affiliated with, endorsed by, sponsored by, or officially connected with:
+  - Roblox Corporation ("Roblox", "Roblox Studio", R6/R15 avatar formats)
+  - Apple Inc. ("iMessage", "SF Pro")
+  - Meta Platforms, Inc. ("Messenger")
+  - BRIA AI ("RMBG-1.4")
+
+All trademarks and brand names are the property of their respective owners
+and are referenced strictly for descriptive compatibility purposes.
+
+2. User Responsibility
+----------------------
+You are solely responsible for all text, fonts, images, meshes, and exported
+accessories you create or upload using this software, including:
+  - Ensuring you hold the necessary copyright, trademark, and font licenses
+    for any asset you import or publish.
+  - Complying with the Roblox Terms of Use, Community Standards, and
+    Marketplace requirements.
+
+3. Offline Operation & Zero Telemetry
+-------------------------------------
+Text UGC Studio runs entirely locally on your machine (127.0.0.1 loopback).
+It includes no analytics, crash reporting, tracking beacons, ads, or remote
+telemetry. The embedded server sends a strict Content-Security-Policy header
+(`connect-src 'self' blob: data:`) and `Referrer-Policy: no-referrer` so the UI cannot
+contact external servers.
+
+4. Warranty Disclaimer
+----------------------
+This software is licensed under the MIT License (see LICENSE) and is provided
+"AS IS", without warranty of any kind, express or implied, including but not
+limited to the warranties of merchantability, fitness for a particular purpose,
+and noninfringement. In no event shall the authors or copyright holders be
+liable for any claim, damages, or other liability arising from its use.
+
+5. Third-Party Components & Licenses
+------------------------------------
+- Application source code: MIT License (see LICENSE).
+- Three.js (`frontend/vendor/three/`): MIT License.
+- Bundled open-source fonts (`bundled_fonts/`):
+  - Anton (`Anton-Regular.ttf`): SIL Open Font License 1.1
+  - Inter (`Inter-Bold.ttf`, `Inter-SemiBold.ttf`): SIL Open Font License 1.1
+  - Roboto (`Roboto-Bold.ttf`, `Roboto-Medium.ttf`): SIL Open Font License 1.1
+    (or Apache License 2.0 per Google Fonts distribution)
+  - Plus Jakarta Sans (`PlusJakartaSans-Bold.ttf`): SIL Open Font License 1.1
+- Proprietary system fonts (such as Microsoft Impact.ttf) are NOT distributed
+  with this repository or public releases. If installed locally on your system
+  or imported manually, they remain subject to their respective licenses.
+- `briaai/RMBG-1.4` neural background removal model (downloaded at AppImage
+  build time, not stored in git):
+  Subject to BRIA AI's RMBG-1.4 license
+  (https://huggingface.co/briaai/RMBG-1.4), which restricts commercial use
+  unless separately licensed from BRIA AI. If you require fully permissive
+  commercial background removal without a BRIA license, switch the cutout
+  engine to `Flood-Fill (Lab)`, `GrabCut (Photo)`, or `Keep PNG Alpha`.
